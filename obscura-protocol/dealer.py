@@ -223,7 +223,7 @@ if __name__ == "__main__":
         jetson.add_argument("destination", type=Path)
         jetson.add_argument("--limit-per-split", type=int)
         args = parser.parse_args()
-        paper = Path(__file__).resolve().parents[1] / "jetson_benchmark/experiments/paper"
-        sys.path.insert(0, str(paper))
+        jetson = Path(__file__).resolve().parents[1] / "jetson"
+        sys.path.insert(0, str(jetson))
         from role_pickle import generate
         generate(args.key, args.destination, args.limit_per_split)

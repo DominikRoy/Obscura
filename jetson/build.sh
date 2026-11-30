@@ -2,18 +2,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 dest="$PWD/build"
-model="$PWD/../secure_sface"
+model="$PWD/sface"
 mkdir -p "$dest"
 case "${1:-}" in
   native)
     cc -O2 -ffp-contract=off -fno-strict-aliasing -DEXP_NATIVE -fPIC -shared \
-      -I"$model/tests/stubs" -I"$model" -I"$model/generated" -IA -IC -Icamera \
-      ta/experiment.c ta/kernels.c camera/frame.c -fno-math-errno -lcrypto -o "$dest/native.so"
-    cc -O2 -ffp-contract=off -fPIC -shared -I"$model" -I"$model/generated" \
-      A/test_oracle.c "$model/runtime.c" -o "$dest/test_oracle.so" ;;
+      -I"$model/tests/stubs" -I"$model" -I"$model/generated" -Icamera \
+      ta/experiment.c ta/kernels.c camera/frame.c -fno-math-errno -lcrypto -o "$dest/native.so" ;;
   plain)
     cc -O2 -ffp-contract=off -fno-strict-aliasing -fno-math-errno -fPIC -shared \
-      -I"$model" -I"$model/generated" A/test_oracle.c camera/frame.c "$model/runtime.c" -lm -o "$dest/plain_sface.so" ;;
+      -I"$model" -I"$model/generated" sface/reference.c camera/frame.c "$model/runtime.c" -lm -o "$dest/plain_sface.so" ;;
   jetson|heap-probe)
     : "${TA_DEV_KIT_DIR:?Set TA_DEV_KIT_DIR to the R35.5 ARM64 TA dev kit}"
     : "${OPTEE_CLIENT_EXPORT:?Set OPTEE_CLIENT_EXPORT to the libteec include/lib prefix}"

@@ -2,7 +2,7 @@
 # Exercise the real two-process driver with a native TA shim and fresh test material.
 set -eu -o pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-cd "$root/jetson_benchmark/experiments"
+cd "$root/jetson"
 umask 077
 trial=$(mktemp -d)
 peer_pid=
@@ -15,10 +15,9 @@ cleanup() {
 }
 trap cleanup EXIT
 ./build.sh native
-python paper/check_groups.py
 python setup_slot.py keygen "$trial/dealer.key"
-python ../../obscura-protocol/dealer.py jetson "$trial/dealer.key" "$trial/roles" --limit-per-split 3
-python -u paper/two_board.py wd "$trial/roles/wd.pkl" --state "$trial/spent.sqlite" > "$trial/wd.log" 2>&1 &
+python ../obscura-protocol/dealer.py jetson "$trial/dealer.key" "$trial/roles" --limit-per-split 3
+python -u verify.py wd "$trial/roles/wd.pkl" --state "$trial/spent.sqlite" > "$trial/wd.log" 2>&1 &
 peer_pid=$!
 for ((attempt=0; attempt<100; attempt++)); do
     if grep -q 'WD ready' "$trial/wd.log"; then break; fi
@@ -26,7 +25,7 @@ for ((attempt=0; attempt<100; attempt++)); do
     sleep 0.1
 done
 if ! grep -q 'WD ready' "$trial/wd.log"; then cat "$trial/wd.log" >&2; exit 1; fi
-python paper/two_board.py drone "$trial/roles/drone.pkl" "$trial/results" --native-key "$trial/dealer.key"
+python verify.py drone "$trial/roles/drone.pkl" "$trial/results" --native-key "$trial/dealer.key"
 wait "$peer_pid"
 peer_pid=
 python - "$trial/results/lan-groups.sqlite" <<'PY'

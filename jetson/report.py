@@ -7,12 +7,10 @@ import math
 import sqlite3
 from pathlib import Path
 import statistics as st
-import sys
 
-from material import ROOT, E, SPLITS, batches, pair_rows
+from material import ROOT, SPLITS, batches, pair_rows
 
-sys.path.insert(0, str(E.parent))
-from A.oracle import decision, encode
+from oracle import decision, encode
 from power import frame_energy
 
 STAGES = (

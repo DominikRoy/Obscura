@@ -1,12 +1,11 @@
 """Independent plaintext CondEval decision with Obscura's configured threshold."""
 
 import json
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from thresholds import DEN, NUMERATORS
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def encode(values):

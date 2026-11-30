@@ -9,9 +9,7 @@ import sqlite3
 import struct
 import sys
 
-E = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(E))
-from A.oracle import ROOT, decision, encode
+from oracle import ROOT, decision, encode
 from datasets import SPLITS, pair_rows
 from setup_slot import MODEL_DIGEST
 from thresholds import NUMERATORS

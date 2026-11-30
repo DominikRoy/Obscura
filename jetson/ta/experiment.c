@@ -7,7 +7,7 @@ TEE_Result base_dispatch(void *, uint32_t, uint32_t, TEE_Param[4]);
 #define TA_OpenSessionEntryPoint base_open
 #define TA_CloseSessionEntryPoint base_close
 #define TA_InvokeCommandEntryPoint base_dispatch
-#include "../../secure_sface/ta/secure_ta.c"
+#include "../sface/ta/secure_ta.c"
 #undef TA_OpenSessionEntryPoint
 #undef TA_CloseSessionEntryPoint
 #undef TA_InvokeCommandEntryPoint

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import struct
 
-from material import E, SPLITS, batches, make_row, seal_group
+from material import SPLITS, batches, make_row, seal_group
 from compare import GROUP_NEXT, GROUP_SETUP, TIMED_DECIDE, TIMED_MASK, seal_reply, server, verify_masked_probe
 from run import PROVISION, Session
 
@@ -51,7 +51,7 @@ def measure(bridge, profile, mode, count):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("--bridge", type=Path, default=E / "build/heap-probe/bridge.so")
+    p.add_argument("--bridge", type=Path, default=Path(__file__).resolve().parent / "build/heap-probe/bridge.so")
     args = p.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)

@@ -151,7 +151,7 @@ def main():
         install(args.dest / "DnHFaces/open_data_set", names)
     if args.dataset in ("lfw", "all"):
         install(args.dest, ["lfw"])
-    print("Notebook PPFACE =", args.dest.resolve())
+    print("Image directory:", args.dest.resolve())
 
 
 if __name__ == "__main__":

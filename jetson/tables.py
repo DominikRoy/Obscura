@@ -160,31 +160,12 @@ def sface(db):
             yield split, name, mode, len(expected), interval(groups)
 
 
-def write_table(out, study, rows, columns, caption):
-    cells = {}
+def write_statistics(out, study, rows):
     with (out / (study + "-statistics.csv")).open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(("split", "metric", "environment", "median", "ci95_low", "ci95_high", "covered", "eligible"))
         for split, metric, mode, n, (median, lo, hi, count) in rows:
             writer.writerow((split, metric, mode, median, lo, hi, count, n))
-            precision = 0 if metric.endswith("(bytes)") else 3
-            result = "--" if median is None else f"{median:.{precision}f}"
-            if lo is not None:
-                result += f" [{lo:.{precision}f}, {hi:.{precision}f}]"
-            if count != n and (count or (study == "sface" and metric.endswith("(J)")) or metric == "Drone energy (mJ/pair)"):
-                result += f" ({count}/{n})"
-            cells.setdefault((split, metric), {})[mode] = result
-    # One compact, standalone tabular per split for a two-column manuscript.
-    for split in SPLITS:
-        lines = [r"\begin{table*}[t]", r"\centering\small",
-                 r"\caption{" + LABEL[split] + ". " + caption + "}",
-                 r"\begin{tabular}{l" + "r" * len(columns) + "}", r"\hline",
-                 "Metric & " + " & ".join(columns.values()) + r" \\", r"\hline"]
-        for (s, metric), by_mode in cells.items():
-            if split == s:
-                lines.append(metric + " & " + " & ".join(by_mode[k] for k in columns) + r" \\")
-        lines.extend([r"\hline", r"\end{tabular}", r"\end{table*}"])
-        (out / f"{study}-{split}.tex").write_text("\n".join(lines) + "\n")
 
 
 METHODS = {"L": "Obscura", "P": "Obscura TEE -- masking",
@@ -307,15 +288,13 @@ def main():
     with read_db(args.db) as db:
         if args.study == "protocol":
             rows = list(protocol(db))
-            write_table(args.output, args.study, rows, {k: k for k in "LPR"},
-                        r"Stored-embedding verification using original Obscura (L), trusted probe masking and norm computation (P), and trusted masking, norm computation and reconstruction (R). Medians with 95\% within-run batch-bootstrap intervals. Round trip includes WD processing. Energy is measured at the drone input and amortized within each online batch. The TA handler clock resolves 1 ms. A zero reading falls within one clock tick.")
+            write_statistics(args.output, args.study, rows)
             default_replay = args.db.with_name("protocol-heap.json")
             replay = args.heap_replay or (default_replay if default_replay.exists() else None)
             write_compact_table(args.output, args.study, rows, protocol_peaks(replay))
         else:
             rows = list(sface(db))
-            write_table(args.output, args.study, rows, {"linux": "Linux CPU", "tee": "OP-TEE"},
-                        r"Matched SFace extractions. Medians with 95\% within-run probe-bootstrap intervals. Energy covers the drone module. Parentheses give partial energy coverage. A dash denotes an unavailable measurement.")
+            write_statistics(args.output, args.study, rows)
             peaks = {(s, "tee"): peak for s, peak in db.execute(
                 "SELECT split,max(json_extract(observation,'$.ta_peak_heap_bytes')) "
                 "FROM attempts WHERE status='valid' GROUP BY split")}

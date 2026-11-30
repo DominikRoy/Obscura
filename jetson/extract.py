@@ -9,17 +9,12 @@ import os
 import sqlite3
 from pathlib import Path
 
-from material import E, SPLITS, pair_rows
-from sface_fresh import (
-    BENCH,
-    Model,
-    Reference,
-    InputRail,
-    measure,
-    prepare,
-    seal_frame,
-    sensor_pixels,
-)
+from camera.input import seal_frame, sensor_pixels
+from datasets import SPLITS, pair_rows
+from extraction import Reference, measure
+from ina_meter import InputRail
+from run import MODEL_DIR, Model
+from setup_slot import prepare
 
 
 def probes(split):
@@ -73,10 +68,7 @@ def make_inputs(args):
 
 
 def run(args):
-    model, ref = (
-        Model(BENCH / "secure_sface/generated"),
-        Reference(E / "build/plain_sface.so"),
-    )
+    model, ref = Model(MODEL_DIR), Reference()
     with contextlib.ExitStack() as stack:
         lock = stack.enter_context(args.output.with_suffix(".lock").open("a"))
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

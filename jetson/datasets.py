@@ -1,6 +1,6 @@
 """The three labeled pair lists used for the paper."""
 
-from A.oracle import ROOT
+from oracle import ROOT
 
 SPLITS = {
     "lfw1": ("veri_test1.txt", "new_emb1.txt", "lfw", 1000),

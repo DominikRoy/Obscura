@@ -1,22 +1,59 @@
-"""Reproduce a standalone TA extraction without an earlier measurement database."""
+"""Measure Linux and OP-TEE extraction from the same decoded pixels."""
 
-import argparse
 import contextlib
+import ctypes as ct
 import hashlib
-import json
-from pathlib import Path
-import sys
 import struct
 import time
 
-E = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(E))
-from camera.input import seal_frame, sensor_pixels
-from run import BENCH, Model, Session, SETUP, camera_clock, camera_heap, private_window
-from ina_meter import InputRail
-from setup_slot import prepare
-from camera_accuracy import Reference
+import numpy as np
+
+from run import HERE, MODEL_DIR, Session, SETUP, camera_clock, camera_heap, private_window
 from power import frame_energy
+
+
+class Reference:
+    def __init__(self):
+        self.lib = ct.CDLL(str(HERE / "build/plain_sface.so"))
+        self.lib.frame_detector_bytes.restype = ct.c_size_t
+        self.lib.frame_crop.argtypes = [
+            ct.c_void_p,
+            ct.c_int,
+            ct.c_int,
+            ct.c_void_p,
+            ct.c_void_p,
+            ct.c_size_t,
+            ct.c_void_p,
+            ct.c_void_p,
+            ct.c_void_p,
+        ]
+        self.lib.test_extract.argtypes = [ct.c_void_p] * 3
+        self.blob = (MODEL_DIR / "weights.bin").read_bytes()
+
+    def extract_pixels(self, pixels, *, clock=None):
+        w, h = struct.unpack_from("<HH", pixels)
+        buffers = [np.empty(802816, np.uint32) for _ in range(2)]
+        workspace = ct.create_string_buffer(self.lib.frame_detector_bytes())
+        crop = ct.create_string_buffer(112 * 112 * 3)
+        info = (ct.c_int * 6)()
+        if self.lib.frame_crop(
+            pixels[4:],
+            w,
+            h,
+            buffers[0].ctypes.data,
+            buffers[1].ctypes.data,
+            buffers[0].size,
+            workspace,
+            crop,
+            info,
+        ):
+            raise ValueError("Camera front end failed")
+        if clock is not None:
+            clock["crop_ready"] = time.monotonic()
+        vector = (ct.c_float * 128)()
+        if self.lib.test_extract(crop, self.blob, vector):
+            raise ValueError("SFace failed")
+        return vector, info[0], info[1]
 
 
 def measure(
@@ -80,46 +117,3 @@ def measure(
             samples=[[t - start, v, i, d] for t, v, i, d in samples],
         )
     return metrics
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="command", required=True)
-    dealer = sub.add_parser("seal")
-    dealer.add_argument("key", type=Path)
-    dealer.add_argument("image", type=Path)
-    dealer.add_argument("destination", type=Path)
-    board = sub.add_parser("run")
-    board.add_argument("image", type=Path)
-    board.add_argument("destination", type=Path)
-    board.add_argument("output", type=Path)
-    args = parser.parse_args()
-    pixels = sensor_pixels(args.image, 640)
-    checksum = hashlib.sha256(pixels).hexdigest()
-    path = args.destination
-    if args.command == "seal":
-        key = args.key.read_bytes()
-        box, _ = prepare("A", [0] * 128, key, camera=True)
-        path.mkdir(mode=0o700)
-        (path / "ta.box").write_bytes(box)
-        (path / "camera.box").write_bytes(seal_frame(pixels, box[1:17], key))
-        (path / "pixels.sha256").write_text(checksum)
-        return
-    if checksum != (path / "pixels.sha256").read_text():
-        raise ValueError("Linux pixels differ from the dealer frame")
-    model = Model(BENCH / "secure_sface/generated")
-    reference = Reference(E / "build/plain_sface.so")
-    sealed = (path / "camera.box").read_bytes()
-    with InputRail() as meter:
-        result = measure(
-            pixels, (path / "ta.box").read_bytes(), sealed, model, reference, meter
-        )
-    for mode in ("linux", "tee"):
-        if result[mode]["energy"]["energy_status"] != "measured":
-            raise ValueError(result[mode]["energy"]["energy_status"])
-    with args.output.open("x") as f:
-        json.dump(result, f, indent=2)
-
-
-if __name__ == "__main__":
-    main()

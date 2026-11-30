@@ -6,14 +6,12 @@ import ctypes as ct
 import hashlib
 import json
 import struct
-import sys
 import time
 from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
-BENCH = HERE.parent
-sys.path.insert(0, str(BENCH))
+MODEL_DIR = HERE / "sface/generated"
 PROVISION, SETUP, STEP, FINISH, DECIDE = 10, 11, 13, 14, 20
 CAMERA_BEGIN, CAMERA_TIMING, CAMERA_HEAP = 21, 22, 23
 

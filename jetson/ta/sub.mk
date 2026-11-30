@@ -1,4 +1,4 @@
-global-incdirs-y += ../../secure_sface ../../secure_sface/generated ../A ../C ../camera
+global-incdirs-y += ../sface ../sface/generated ../camera
 srcs-y += experiment.c kernels.c frame_runtime.c
 cflags-frame_runtime.c-y += -O2 -fno-math-errno -fno-strict-aliasing
 cflags-kernels.c-y += -O2 -ffp-contract=off
