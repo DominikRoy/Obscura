@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv*/
+ppface/
+results/
+lab/
+work/
+build/
+*.key
+*.pkl
+*.pkl[0-9]*
+/data/64/

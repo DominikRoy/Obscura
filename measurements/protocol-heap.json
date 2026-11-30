@@ -1,0 +1,109 @@
+{
+  "uuid": "672c27e6-0a62-45fa-a2dd-bae30d340fac",
+  "unit": "bytes",
+  "window": "after group setup through final online command",
+  "samples": {
+    "lfw1": {
+      "P": [
+        {
+          "batch_size": 142,
+          "heap_at_online_start": 153680,
+          "heap_at_online_end": 153680,
+          "online_peak_bytes": 153792,
+          "setup_peak_bytes": 306080
+        },
+        {
+          "batch_size": 143,
+          "heap_at_online_start": 154752,
+          "heap_at_online_end": 154752,
+          "online_peak_bytes": 154864,
+          "setup_peak_bytes": 308224
+        }
+      ],
+      "R": [
+        {
+          "batch_size": 142,
+          "heap_at_online_start": 161632,
+          "heap_at_online_end": 161632,
+          "online_peak_bytes": 161744,
+          "setup_peak_bytes": 321984
+        },
+        {
+          "batch_size": 143,
+          "heap_at_online_start": 162768,
+          "heap_at_online_end": 162768,
+          "online_peak_bytes": 162880,
+          "setup_peak_bytes": 324256
+        }
+      ]
+    },
+    "drone9": {
+      "P": [
+        {
+          "batch_size": 129,
+          "heap_at_online_start": 139744,
+          "heap_at_online_end": 139744,
+          "online_peak_bytes": 139856,
+          "setup_peak_bytes": 278208
+        },
+        {
+          "batch_size": 130,
+          "heap_at_online_start": 140816,
+          "heap_at_online_end": 140816,
+          "online_peak_bytes": 140928,
+          "setup_peak_bytes": 280352
+        }
+      ],
+      "R": [
+        {
+          "batch_size": 129,
+          "heap_at_online_start": 146976,
+          "heap_at_online_end": 146976,
+          "online_peak_bytes": 147088,
+          "setup_peak_bytes": 292672
+        },
+        {
+          "batch_size": 130,
+          "heap_at_online_start": 148096,
+          "heap_at_online_end": 148096,
+          "online_peak_bytes": 148208,
+          "setup_peak_bytes": 294912
+        }
+      ]
+    },
+    "drone11": {
+      "P": [
+        {
+          "batch_size": 136,
+          "heap_at_online_start": 147248,
+          "heap_at_online_end": 147248,
+          "online_peak_bytes": 147360,
+          "setup_peak_bytes": 293216
+        },
+        {
+          "batch_size": 137,
+          "heap_at_online_start": 148320,
+          "heap_at_online_end": 148320,
+          "online_peak_bytes": 148432,
+          "setup_peak_bytes": 295360
+        }
+      ],
+      "R": [
+        {
+          "batch_size": 136,
+          "heap_at_online_start": 154864,
+          "heap_at_online_end": 154864,
+          "online_peak_bytes": 154976,
+          "setup_peak_bytes": 308448
+        },
+        {
+          "batch_size": 137,
+          "heap_at_online_start": 156000,
+          "heap_at_online_end": 156000,
+          "online_peak_bytes": 156112,
+          "setup_peak_bytes": 310720
+        }
+      ]
+    }
+  }
+}
